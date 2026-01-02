@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Persuratan - SMA Pasundan 5 Bandung</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #283593;
+            --accent: #3949ab;
+            --success: #43a047;
+            --warning: #ff9800;
+            --danger: #e53935;
+            --info: #2196f3;
+            --light: #f5f5f5;
+            --dark: #212121;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            text-align: center;
+            border-left: 6px solid var(--primary);
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            font-size: 1rem;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 5px 15px rgba(26, 35, 126, 0.3);
+        }
+        
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+        
+        .stat-info h3 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .stat-info p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .table-header h3 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .table-tools {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 12px 15px 12px 45px;
+            border: none;
+            border-radius: 8px;
+            width: 280px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 0.95rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .search-box input::placeholder {
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+            padding: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 800px;
+        }
+        
+        thead th {
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid #eee;
+            background: #f8f9fa;
+            font-size: 0.95rem;
+        }
+        
+        tbody td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+        
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        /* Form Inputs in Table */
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 25px 25px 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h4 {
+            color: var(--primary);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .toast {
+            background: white;
+            padding: 18px 25px;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideInRight 0.3s ease;
+            border-left: 5px solid var(--success);
+            min-width: 300px;
+        }
+        
+        .toast-error {
+            border-left-color: var(--danger);
+        }
+        
+        .toast-info {
+            border-left-color: var(--info);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+        
+        .toast-success .toast-icon {
+            color: var(--success);
+        }
+        
+        .toast-error .toast-icon {
+            color: var(--danger);
+        }
+        
+        .toast-info .toast-icon {
+            color: var(--info);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.7rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-box input {
+                width: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .table-tools {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .nav-tabs {
+                justify-content: stretch;
+            }
+            
+            .tab-btn {
+                flex: 1;
+                justify-content: center;
+                padding: 12px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .tab-btn span {
+                display: none;
+            }
+            
+            .tab-btn {
+                padding: 15px;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+            
+            .toast {
+                min-width: 250px;
+                padding: 15px 20px;
+            }
+        }
+        
+        /* File Link */
+        .file-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(26, 35, 126, 0.08);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .file-link:hover {
+            background: rgba(26, 35, 126, 0.15);
+            text-decoration: none;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-mail-bulk"></i>
+                <span>PASMA LETTER</span>
+            </h1>
+            <p>SMA Pasundan 5 Bandung - Sistem Manajemen Surat Masuk, Keluar & Disposisi</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showMenu('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="tab-btn" onclick="showMenu('masuk')">
+                <i class="fas fa-inbox"></i>
+                <span>Surat Masuk</span>
+            </button>
+            <button class="tab-btn" onclick="showMenu('keluar')">
+                <i class="fas fa-paper-plane"></i>
+                <span>Surat Keluar</span>
+            </button>
+            <button class="tab-btn" onclick="showMenu('disposisi')">
+                <i class="fas fa-share-square"></i>
+                <span>Disposisi</span>
+            </button>
+            <button class="tab-btn" onclick="showMenu('laporan')">
+                <i class="fas fa-file-pdf"></i>
+                <span>Laporan PDF</span>
+            </button>
+        </div>
+
+        <div id="content-area">
+            <!-- Konten akan dimuat di sini -->
+        </div>
+    </div>
+
+    <!-- Modal untuk preview file -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-file-alt"></i> Preview Dokumen</h4>
+                <button class="btn btn-danger btn-sm" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Tutup
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Konten modal akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+<!-- Footer dengan identitas -->
+    <div style="text-align: center; margin-top: 30px; padding: 20px; color: #666;">
+        <p>© 2026 <strong>PasmaLetter v26</strong> - SMA Pasundan 5 Bandung</p>
+        <p style="font-size: 0.9rem;">Carfted by Riki Yusaeri</p>
+    </div>
+</body>
+</html>
+    <!-- Container untuk toast notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ============================================
+        // VARIABEL GLOBAL & INISIALISASI
+        // ============================================
+        let currentMenu = 'dashboard';
+        const { jsPDF } = window.jspdf;
+
+        // Inisialisasi storage
+        function initStorage() {
+            if (!localStorage.getItem('suratMasuk')) {
+                localStorage.setItem('suratMasuk', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('suratKeluar')) {
+                localStorage.setItem('suratKeluar', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('disposisi')) {
+                localStorage.setItem('disposisi', JSON.stringify([]));
+            }
+        }
+
+        // ============================================
+        // UTILITAS
+        // ============================================
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                info: 'info-circle'
+            };
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas fa-${icons[type]}"></i>
+                </div>
+                <div>
+                    <strong>${type === 'success' ? 'Sukses!' : type === 'error' ? 'Error!' : 'Info!'}</strong>
+                    <p style="margin: 5px 0 0; font-size: 0.9rem;">${message}</p>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Hapus toast setelah 5 detik
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function formatDate(date = new Date()) {
+            const d = new Date(date);
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${year}-${month}-${day}`;
+        }
+
+        // ============================================
+        // MENU & NAVIGASI
+        // ============================================
+        function showMenu(menu) {
+            currentMenu = menu;
+            
+            // Update active tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const area = document.getElementById('content-area');
+            
+            switch(menu) {
+                case 'dashboard':
+                    loadDashboard(area);
+                    break;
+                case 'masuk':
+                    loadSurat(area, 'masuk');
+                    break;
+                case 'keluar':
+                    loadSurat(area, 'keluar');
+                    break;
+                case 'disposisi':
+                    loadDisposisi(area);
+                    break;
+                case 'laporan':
+                    loadLaporan(area);
+                    break;
+            }
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        function loadDashboard(area) {
+            const masuk = JSON.parse(localStorage.getItem('suratMasuk') || '[]');
+            const keluar = JSON.parse(localStorage.getItem('suratKeluar') || '[]');
+            const disposisi = JSON.parse(localStorage.getItem('disposisi') || '[]');
+            
+            // Hitung statistik bulan ini
+            const now = new Date();
+            const bulanIni = now.getMonth();
+            const tahunIni = now.getFullYear();
+            
+            const masukBulanIni = masuk.filter(s => {
+                const tgl = new Date(s.tanggal);
+                return tgl.getMonth() === bulanIni && tgl.getFullYear() === tahunIni;
+            }).length;
+            
+            const keluarBulanIni = keluar.filter(s => {
+                const tgl = new Date(s.tanggal);
+                return tgl.getMonth() === bulanIni && tgl.getFullYear() === tahunIni;
+            }).length;
+            
+            area.innerHTML = `
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>${masuk.length}</h3>
+                            <p>Total Surat Masuk</p>
+                            <small style="color: #666; font-size: 0.85rem;">${masukBulanIni} surat bulan ini</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #43a047, #66bb6a);">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>${keluar.length}</h3>
+                            <p>Total Surat Keluar</p>
+                            <small style="color: #666; font-size: 0.85rem;">${keluarBulanIni} surat bulan ini</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fb8c00, #ffa726);">
+                            <i class="fas fa-share-square"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>${disposisi.length}</h3>
+                            <p>Total Disposisi</p>
+                            <small style="color: #666; font-size: 0.85rem;">Perlu tindak lanjut</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-history"></i> Aktivitas Terbaru</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Jenis</th>
+                                    <th>Nomor Surat</th>
+                                    <th>Perihal</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${getAktivitasTerbaru()}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getAktivitasTerbaru() {
+            const masuk = JSON.parse(localStorage.getItem('suratMasuk') || '[]');
+            const keluar = JSON.parse(localStorage.getItem('suratKeluar') || '[]');
+            
+            // Gabungkan dan urutkan berdasarkan tanggal
+            let semua = [
+                ...masuk.map(s => ({...s, jenis: 'MASUK'})),
+                ...keluar.map(s => ({...s, jenis: 'KELUAR'}))
+            ];
+            
+            semua.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+            
+            // Ambil 5 terbaru
+            const terbaru = semua.slice(0, 5);
+            
+            if (terbaru.length === 0) {
+                return `<tr><td colspan="5" style="text-align: center; padding: 30px;">Belum ada data surat</td></tr>`;
+            }
+            
+            return terbaru.map(s => `
+                <tr>
+                    <td>${s.tanggal}</td>
+                    <td><span class="badge ${s.jenis === 'MASUK' ? 'badge-success' : 'badge-warning'}">${s.jenis}</span></td>
+                    <td>${s.nomor || '-'}</td>
+                    <td>${s.perihal || '-'}</td>
+                    <td>
+                        <span class="badge badge-info">
+                            ${s.jenis === 'MASUK' ? 'Diterima' : 'Dikirim'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ============================================
+        // SURAT MASUK & KELUAR
+        // ============================================
+        function loadSurat(area, type) {
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            let data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            
+            area.innerHTML = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>
+                            <i class="fas ${type === 'masuk' ? 'fa-inbox' : 'fa-paper-plane'}"></i>
+                            ${type === 'masuk' ? 'Surat Masuk' : 'Surat Keluar'}
+                        </h3>
+                        <div class="table-tools">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" placeholder="Cari surat...">
+                            </div>
+                            <button class="btn btn-primary" onclick="exportPDFSurat('${type}')">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="showTambahSuratModal('${type}')">
+                                <i class="fas fa-plus"></i> Tambah Surat
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th width="50">No</th>
+                                    <th width="120">Tanggal</th>
+                                    <th width="150">Nomor Surat</th>
+                                    <th>Perihal</th>
+                                    <th>${type === 'masuk' ? 'Pengirim' : 'Penerima'}</th>
+                                    <th width="100">File</th>
+                                    <th width="150">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                ${renderSuratRows(data, type)}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // Setup pencarian
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const keyword = e.target.value.toLowerCase();
+                const filtered = data.filter(item => 
+                    item.nomor.toLowerCase().includes(keyword) ||
+                    item.perihal.toLowerCase().includes(keyword) ||
+                    (item.dari && item.dari.toLowerCase().includes(keyword))
+                );
+                document.getElementById('tableBody').innerHTML = renderSuratRows(filtered, type);
+            });
+        }
+
+        function renderSuratRows(data, type) {
+            if (data.length === 0) {
+                return `<tr><td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px; display: block; opacity: 0.3;"></i>
+                    Belum ada data surat ${type === 'masuk' ? 'masuk' : 'keluar'}
+                </td></tr>`;
+            }
+            
+            return data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${item.tanggal}</strong></td>
+                    <td><code>${item.nomor}</code></td>
+                    <td>${item.perihal}</td>
+                    <td>${item.dari || '-'}</td>
+                    <td>
+                        ${item.file ? 
+                            `<a href="#" class="file-link" onclick="showFile('${item.file}', '${item.fileType || 'image/jpeg'}')">
+                                <i class="fas fa-paperclip"></i> Lihat
+                            </a>` 
+                            : '-'
+                        }
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning btn-sm" onclick="editSurat('${type}', ${index})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="hapusSurat('${type}', ${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showTambahSuratModal(type) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4><i class="fas fa-plus"></i> Tambah Surat ${type === 'masuk' ? 'Masuk' : 'Keluar'}</h4>
+                        <button class="btn btn-danger btn-sm" onclick="this.closest('.modal').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="formSurat" onsubmit="return tambahSurat('${type}')">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label class="form-label">Tanggal Surat *</label>
+                                    <input type="date" id="tanggal" class="form-control" value="${formatDate()}" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Nomor Surat *</label>
+                                    <input type="text" id="nomor" class="form-control" placeholder="Contoh: 001/SMA5/V/2024" required>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">Perihal *</label>
+                                <input type="text" id="perihal" class="form-control" placeholder="Perihal surat" required>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">${type === 'masuk' ? 'Pengirim' : 'Penerima'} *</label>
+                                <input type="text" id="dari" class="form-control" 
+                                    placeholder="${type === 'masuk' ? 'Nama instansi pengirim' : 'Nama instansi penerima'}" required>
+                            </div>
+                            
+                            <div style="margin-bottom: 30px;">
+                                <label class="form-label">File Surat (opsional)</label>
+                                <input type="file" id="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                                <small style="color: #666; font-size: 0.85rem;">Maksimal 5MB, format: PDF, JPG, PNG</small>
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                                <button type="button" class="btn" onclick="this.closest('.modal').remove()" style="background: #eee;">
+                                    Batal
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Simpan Surat
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function tambahSurat(type) {
+            const form = event.target;
+            const tanggal = document.getElementById('tanggal').value;
+            const nomor = document.getElementById('nomor').value;
+            const perihal = document.getElementById('perihal').value;
+            const dari = document.getElementById('dari').value;
+            const fileInput = document.getElementById('file');
+            
+            // Validasi
+            if (!tanggal || !nomor || !perihal || !dari) {
+                showToast('Harap isi semua field yang wajib!', 'error');
+                return false;
+            }
+            
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            const data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            
+            const newSurat = {
+                tanggal,
+                nomor,
+                perihal,
+                dari,
+                file: null,
+                fileType: null
+            };
+            
+            // Handle file upload
+            if (fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Ukuran file maksimal 5MB!', 'error');
+                    return false;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    newSurat.file = e.target.result;
+                    newSurat.fileType = file.type;
+                    saveAndClose();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAndClose();
+            }
+            
+            function saveAndClose() {
+                data.push(newSurat);
+                localStorage.setItem(dataKey, JSON.stringify(data));
+                
+                // Tutup modal
+                document.querySelector('.modal').remove();
+                
+                // Refresh tampilan
+                showMenu(type);
+                
+                showToast(`Surat ${type === 'masuk' ? 'masuk' : 'keluar'} berhasil ditambahkan!`);
+            }
+            
+            return false; // Mencegah form submit
+        }
+
+        function editSurat(type, index) {
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            const data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            const surat = data[index];
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4><i class="fas fa-edit"></i> Edit Surat</h4>
+                        <button class="btn btn-danger btn-sm" onclick="this.closest('.modal').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form onsubmit="return updateSurat('${type}', ${index})">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label class="form-label">Tanggal Surat *</label>
+                                    <input type="date" id="editTanggal" class="form-control" value="${surat.tanggal}" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Nomor Surat *</label>
+                                    <input type="text" id="editNomor" class="form-control" value="${surat.nomor}" required>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">Perihal *</label>
+                                <input type="text" id="editPerihal" class="form-control" value="${surat.perihal}" required>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">${type === 'masuk' ? 'Pengirim' : 'Penerima'} *</label>
+                                <input type="text" id="editDari" class="form-control" value="${surat.dari}" required>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">File Saat Ini</label>
+                                <div style="padding: 10px; background: #f5f5f5; border-radius: 6px;">
+                                    ${surat.file ? 
+                                        `<a href="#" class="file-link" onclick="showFile('${surat.file}', '${surat.fileType || 'image/jpeg'}')">
+                                            <i class="fas fa-paperclip"></i> File terlampir
+                                        </a>` 
+                                        : 'Tidak ada file'
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 30px;">
+                                <label class="form-label">Ganti File (opsional)</label>
+                                <input type="file" id="editFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                                <button type="button" class="btn btn-danger" onclick="hapusSurat('${type}', ${index}, true)">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button type="button" class="btn" onclick="this.closest('.modal').remove()" style="background: #eee;">
+                                    Batal
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Update Surat
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function updateSurat(type, index) {
+            const form = event.target;
+            const tanggal = document.getElementById('editTanggal').value;
+            const nomor = document.getElementById('editNomor').value;
+            const perihal = document.getElementById('editPerihal').value;
+            const dari = document.getElementById('editDari').value;
+            const fileInput = document.getElementById('editFile');
+            
+            // Validasi
+            if (!tanggal || !nomor || !perihal || !dari) {
+                showToast('Harap isi semua field yang wajib!', 'error');
+                return false;
+            }
+            
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            const data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            
+            data[index] = {
+                ...data[index],
+                tanggal,
+                nomor,
+                perihal,
+                dari
+            };
+            
+            // Handle file upload jika ada
+            if (fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Ukuran file maksimal 5MB!', 'error');
+                    return false;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    data[index].file = e.target.result;
+                    data[index].fileType = file.type;
+                    saveAndClose();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAndClose();
+            }
+            
+            function saveAndClose() {
+                localStorage.setItem(dataKey, JSON.stringify(data));
+                document.querySelector('.modal').remove();
+                showMenu(type);
+                showToast('Surat berhasil diperbarui!');
+            }
+            
+            return false;
+        }
+
+        function hapusSurat(type, index, fromModal = false) {
+            if (!confirm('Apakah Anda yakin ingin menghapus surat ini?')) {
+                return;
+            }
+            
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            const data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            
+            data.splice(index, 1);
+            localStorage.setItem(dataKey, JSON.stringify(data));
+            
+            if (fromModal) {
+                document.querySelector('.modal').remove();
+            }
+            
+            showMenu(type);
+            showToast('Surat berhasil dihapus!', 'info');
+        }
+
+        // ============================================
+        // DISPOSISI
+        // ============================================
+        function loadDisposisi(area) {
+            const data = JSON.parse(localStorage.getItem('disposisi') || '[]');
+            const suratMasuk = JSON.parse(localStorage.getItem('suratMasuk') || '[]');
+            
+            area.innerHTML = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-share-square"></i> Disposisi Surat</h3>
+                        <div class="table-tools">
+                            <button class="btn btn-primary" onclick="exportPDFDisposisi()">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </button>
+                            <button class="btn btn-success" onclick="showTambahDisposisiModal()">
+                                <i class="fas fa-plus"></i> Tambah Disposisi
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th width="50">No</th>
+                                    <th width="120">Tanggal</th>
+                                    <th>Surat</th>
+                                    <th>Isi Disposisi</th>
+                                    <th width="150">Ditujukan Ke</th>
+                                    <th width="100">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="disposisiBody">
+                                ${renderDisposisiRows(data)}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDisposisiRows(data) {
+            if (data.length === 0) {
+                return `<tr><td colspan="6" style="text-align: center; padding: 40px; color: #666;">
+                    <i class="fas fa-share-square" style="font-size: 3rem; margin-bottom: 15px; display: block; opacity: 0.3;"></i>
+                    Belum ada data disposisi
+                </td></tr>`;
+            }
+            
+            return data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${item.tanggal}</strong></td>
+                    <td>
+                        <div style="font-size: 0.9rem;">
+                            <strong>${item.suratNomor || ''}</strong><br>
+                            <small style="color: #666;">${item.perihal || ''}</small>
+                        </div>
+                    </td>
+                    <td>${item.isi}</td>
+                    <td>
+                        <span class="badge ${getBadgeColor(item.tujuan)}">
+                            ${item.tujuan}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-danger btn-sm" onclick="hapusDisposisi(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getBadgeColor(tujuan) {
+            const colors = {
+                'Kurikulum': 'badge-success',
+                'Kesiswaan': 'badge-warning',
+                'Humas': 'badge-info',
+                'Sarpras': 'badge-primary',
+                'Guru': 'badge-secondary'
+            };
+            return colors[tujuan] || 'badge-info';
+        }
+
+        function showTambahDisposisiModal() {
+            const suratMasuk = JSON.parse(localStorage.getItem('suratMasuk') || '[]');
+            
+            if (suratMasuk.length === 0) {
+                showToast('Tidak ada surat masuk yang bisa didisposisi!', 'error');
+                return;
+            }
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4><i class="fas fa-share-square"></i> Tambah Disposisi</h4>
+                        <button class="btn btn-danger btn-sm" onclick="this.closest('.modal').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form onsubmit="return tambahDisposisi()">
+                            <div style="margin-bottom: 20px;">
+                                <label class="form-label">Pilih Surat Masuk *</label>
+                                <select id="suratSelect" class="form-control" required>
+                                    <option value="">-- Pilih Surat --</option>
+                                    ${suratMasuk.map((s, i) => `
+                                        <option value="${i}">${s.nomor} - ${s.perihal} (${s.dari})</option>
+                                    `).join('')}
+                                </select>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label class="form-label">Tanggal Disposisi *</label>
+                                    <input type="date" id="dispTanggal" class="form-control" value="${formatDate()}" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Ditujukan Ke *</label>
+                                    <select id="dispTujuan" class="form-control" required>
+                                        <option value="">-- Pilih Tujuan --</option>
+                                        <option value="Kurikulum">Kurikulum</option>
+                                        <option value="Kesiswaan">Kesiswaan</option>
+                                        <option value="Humas">Humas</option>
+                                        <option value="Sarpras">Sarpras</option>
+                                        <option value="Guru">Guru Mata Pelajaran</option>
+                                        <option value="Wali Kelas">Wali Kelas</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 30px;">
+                                <label class="form-label">Isi Disposisi *</label>
+                                <textarea id="dispIsi" class="form-control" rows="4" 
+                                    placeholder="Instruksi atau tindakan yang diperlukan..." required></textarea>
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                                <button type="button" class="btn" onclick="this.closest('.modal').remove()" style="background: #eee;">
+                                    Batal
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Simpan Disposisi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function tambahDisposisi() {
+            const suratIndex = document.getElementById('suratSelect').value;
+            const tanggal = document.getElementById('dispTanggal').value;
+            const tujuan = document.getElementById('dispTujuan').value;
+            const isi = document.getElementById('dispIsi').value;
+            
+            // Validasi
+            if (suratIndex === '' || !tanggal || !tujuan || !isi) {
+                showToast('Harap isi semua field yang wajib!', 'error');
+                return false;
+            }
+            
+            const suratMasuk = JSON.parse(localStorage.getItem('suratMasuk') || '[]');
+            const surat = suratMasuk[suratIndex];
+            
+            const disposisi = JSON.parse(localStorage.getItem('disposisi') || '[]');
+            
+            disposisi.push({
+                tanggal,
+                suratNomor: surat.nomor,
+                perihal: surat.perihal,
+                dari: surat.dari,
+                tujuan,
+                isi
+            });
+            
+            localStorage.setItem('disposisi', JSON.stringify(disposisi));
+            
+            document.querySelector('.modal').remove();
+            showMenu('disposisi');
+            showToast('Disposisi berhasil ditambahkan!');
+            
+            return false;
+        }
+
+        function hapusDisposisi(index) {
+            if (!confirm('Apakah Anda yakin ingin menghapus disposisi ini?')) {
+                return;
+            }
+            
+            const disposisi = JSON.parse(localStorage.getItem('disposisi') || '[]');
+            disposisi.splice(index, 1);
+            localStorage.setItem('disposisi', JSON.stringify(disposisi));
+            
+            showMenu('disposisi');
+            showToast('Disposisi berhasil dihapus!', 'info');
+        }
+
+        // ============================================
+        // LAPORAN PDF
+        // ============================================
+        function loadLaporan(area) {
+            area.innerHTML = `
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-file-pdf"></i> Ekspor Laporan PDF</h3>
+                    </div>
+                    <div class="modal-body" style="padding: 40px;">
+                        <div style="text-align: center; max-width: 600px; margin: 0 auto;">
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                     padding: 50px; border-radius: 15px; margin-bottom: 30px;">
+                                <i class="fas fa-file-pdf" style="font-size: 4rem; color: white; margin-bottom: 20px;"></i>
+                                <h2 style="color: white; margin-bottom: 15px;">Ekspor Laporan PDF</h2>
+                                <p style="color: rgba(255,255,255,0.9);">Generate laporan lengkap dalam format PDF</p>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px;">
+                                <div class="stat-card" onclick="exportPDFSurat('masuk')" style="cursor: pointer;">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-inbox"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>Surat Masuk</h3>
+                                        <p>Ekspor semua data surat masuk</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-card" onclick="exportPDFSurat('keluar')" style="cursor: pointer;">
+                                    <div class="stat-icon" style="background: linear-gradient(135deg, #43a047, #66bb6a);">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>Surat Keluar</h3>
+                                        <p>Ekspor semua data surat keluar</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-card" onclick="exportPDFDisposisi()" style="cursor: pointer;">
+                                    <div class="stat-icon" style="background: linear-gradient(135deg, #fb8c00, #ffa726);">
+                                        <i class="fas fa-share-square"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>Disposisi</h3>
+                                        <p>Ekspor semua data disposisi</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin-top: 30px;">
+                                <h4 style="margin-bottom: 15px; color: var(--primary);">
+                                    <i class="fas fa-info-circle"></i> Informasi
+                                </h4>
+                                <p style="color: #666; line-height: 1.6;">
+                                    Laporan akan diekspor dalam format PDF dengan kop resmi SMA Pasundan 5 Bandung.
+                                    Data diambil dari penyimpanan lokal browser Anda.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // EXPORT PDF FUNCTIONS
+        // ============================================
+        function exportPDFSurat(type) {
+            const dataKey = type === 'masuk' ? 'suratMasuk' : 'suratKeluar';
+            const data = JSON.parse(localStorage.getItem(dataKey) || '[]');
+            const title = type === 'masuk' ? 'LAPORAN SURAT MASUK' : 'LAPORAN SURAT KELUAR';
+            
+            if (data.length === 0) {
+                showToast(`Tidak ada data surat ${type === 'masuk' ? 'masuk' : 'keluar'} untuk diekspor!`, 'error');
+                return;
+            }
+            
+            // Tampilkan loading
+            showToast('Membuat PDF...', 'info');
+            
+            setTimeout(() => {
+                try {
+                    const doc = new jsPDF('p', 'mm', 'a4');
+                    
+                    // Kop Surat
+                    doc.setFillColor(26, 35, 126);
+                    doc.rect(0, 0, 210, 40, 'F');
+                    
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(16);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('SMA PASUNDAN 5 BANDUNG', 105, 15, { align: 'center' });
+                    
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Jl. Sarirasa No.130/04, Bandung, Jawa Barat 40151', 105, 22, { align: 'center' });
+                    doc.text('Telp: (022) 1234567 | Email: info@smapas5bandung.sch.id', 105, 28, { align: 'center' });
+                    
+                    // Judul
+                    doc.setTextColor(0, 0, 0);
+                    doc.setFontSize(14);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(title, 105, 50, { align: 'center' });
+                    
+                    // Info ekspor
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    const tanggalEkspor = new Date().toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    doc.text(`Tanggal Ekspor: ${tanggalEkspor}`, 15, 60);
+                    doc.text(`Jumlah Data: ${data.length} surat`, 15, 65);
+                    
+                    // Header table
+                    let yPos = 80;
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(15, yPos, 180, 8, 'F');
+                    
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('NO', 18, yPos + 6);
+                    doc.text('TANGGAL', 30, yPos + 6);
+                    doc.text('NOMOR SURAT', 60, yPos + 6);
+                    doc.text('PERIHAL', 100, yPos + 6);
+                    doc.text(type === 'masuk' ? 'PENGIRIM' : 'PENERIMA', 160, yPos + 6);
+                    
+                    yPos += 10;
+                    
+                    // Data
+                    doc.setFont('helvetica', 'normal');
+                    data.forEach((item, index) => {
+                        if (yPos > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                            
+                            // Header table di halaman baru
+                            doc.setFillColor(240, 240, 240);
+                            doc.rect(15, yPos, 180, 8, 'F');
+                            doc.setFont('helvetica', 'bold');
+                            doc.text('NO', 18, yPos + 6);
+                            doc.text('TANGGAL', 30, yPos + 6);
+                            doc.text('NOMOR SURAT', 60, yPos + 6);
+                            doc.text('PERIHAL', 100, yPos + 6);
+                            doc.text(type === 'masuk' ? 'PENGIRIM' : 'PENERIMA', 160, yPos + 6);
+                            yPos += 10;
+                        }
+                        
+                        doc.text((index + 1).toString(), 18, yPos + 6);
+                        doc.text(item.tanggal, 30, yPos + 6);
+                        doc.text(item.nomor, 60, yPos + 6);
+                        
+                        // Potong perihal jika terlalu panjang
+                        const perihal = doc.splitTextToSize(item.perihal, 40);
+                        doc.text(perihal, 100, yPos + 6);
+                        
+                        const penerima = doc.splitTextToSize(item.dari || '-', 30);
+                        doc.text(penerima, 160, yPos + 6);
+                        
+                        yPos += Math.max(perihal.length * 5, penerima.length * 5, 8);
+                    });
+                    
+                    // Footer
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(8);
+                        doc.setTextColor(100, 100, 100);
+                        doc.text(`Halaman ${i} dari ${pageCount}`, 105, 290, { align: 'center' });
+                        doc.text(`© ${new Date().getFullYear()} SMA Pasundan 5 Bandung`, 105, 295, { align: 'center' });
+                    }
+                    
+                    // Simpan PDF
+                    doc.save(`${title.toLowerCase().replace(/ /g, '_')}_${new Date().getTime()}.pdf`);
+                    
+                    showToast('PDF berhasil diunduh!');
+                    
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    showToast('Gagal membuat PDF: ' + error.message, 'error');
+                }
+            }, 100);
+        }
+
+        function exportPDFDisposisi() {
+            const data = JSON.parse(localStorage.getItem('disposisi') || []);
+            
+            if (data.length === 0) {
+                showToast('Tidak ada data disposisi untuk diekspor!', 'error');
+                return;
+            }
+            
+            // Tampilkan loading
+            showToast('Membuat PDF Disposisi...', 'info');
+            
+            setTimeout(() => {
+                try {
+                    const doc = new jsPDF('p', 'mm', 'a4');
+                    
+                    // Kop Surat
+                    doc.setFillColor(26, 35, 126);
+                    doc.rect(0, 0, 210, 40, 'F');
+                    
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(16);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('SMA PASUNDAN 5 BANDUNG', 105, 15, { align: 'center' });
+                    
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Jl. Sarirasa No.130/04, Bandung, Jawa Barat 40151', 105, 22, { align: 'center' });
+                    doc.text('Telp: (022) 1234567 | Email: info@smapas5bandung.sch.id', 105, 28, { align: 'center' });
+                    
+                    // Judul
+                    doc.setTextColor(0, 0, 0);
+                    doc.setFontSize(14);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('LAPORAN DISPOSISI SURAT', 105, 50, { align: 'center' });
+                    
+                    // Info
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    const tanggalEkspor = new Date().toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    doc.text(`Tanggal Ekspor: ${tanggalEkspor}`, 15, 60);
+                    doc.text(`Jumlah Data: ${data.length} disposisi`, 15, 65);
+                    
+                    // Header table
+                    let yPos = 80;
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(15, yPos, 180, 8, 'F');
+                    
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('NO', 18, yPos + 6);
+                    doc.text('TANGGAL', 28, yPos + 6);
+                    doc.text('NOMOR SURAT', 48, yPos + 6);
+                    doc.text('PERIHAL', 88, yPos + 6);
+                    doc.text('DISPOSISI', 130, yPos + 6);
+                    doc.text('TUJUAN', 170, yPos + 6);
+                    
+                    yPos += 10;
+                    
+                    // Data
+                    doc.setFont('helvetica', 'normal');
+                    data.forEach((item, index) => {
+                        if (yPos > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                            
+                            doc.setFillColor(240, 240, 240);
+                            doc.rect(15, yPos, 180, 8, 'F');
+                            doc.setFont('helvetica', 'bold');
+                            doc.text('NO', 18, yPos + 6);
+                            doc.text('TANGGAL', 28, yPos + 6);
+                            doc.text('NOMOR SURAT', 48, yPos + 6);
+                            doc.text('PERIHAL', 88, yPos + 6);
+                            doc.text('DISPOSISI', 130, yPos + 6);
+                            doc.text('TUJUAN', 170, yPos + 6);
+                            yPos += 10;
+                        }
+                        
+                        doc.text((index + 1).toString(), 18, yPos + 6);
+                        doc.text(item.tanggal, 28, yPos + 6);
+                        doc.text(item.suratNomor || '-', 48, yPos + 6);
+                        
+                        const perihal = doc.splitTextToSize(item.perihal || '-', 35);
+                        doc.text(perihal, 88, yPos + 6);
+                        
+                        const disposisi = doc.splitTextToSize(item.isi, 35);
+                        doc.text(disposisi, 130, yPos + 6);
+                        
+                        doc.text(item.tujuan, 170, yPos + 6);
+                        
+                        yPos += Math.max(perihal.length * 5, disposisi.length * 5, 8);
+                    });
+                    
+                    // TTD
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('Mengetahui,', 150, yPos + 20);
+                    doc.text('Kepala Sekolah', 150, yPos + 40);
+                    
+                    doc.text('Bandung, ' + new Date().toLocaleDateString('id-ID'), 150, yPos + 60);
+                    doc.text('Kepala Tata Usaha', 150, yPos + 80);
+                    
+                    // Footer
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(8);
+                        doc.setTextColor(100, 100, 100);
+                        doc.text(`Halaman ${i} dari ${pageCount}`, 105, 290, { align: 'center' });
+                        doc.text(`© ${new Date().getFullYear()} SMA Pasundan 5 Bandung`, 105, 295, { align: 'center' });
+                    }
+                    
+                    doc.save(`laporan_disposisi_${new Date().getTime()}.pdf`);
+                    
+                    showToast('PDF disposisi berhasil diunduh!');
+                    
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    showToast('Gagal membuat PDF: ' + error.message, 'error');
+                }
+            }, 100);
+        }
+
+        // ============================================
+        // FILE PREVIEW
+        // ============================================
+        function showFile(data, type) {
+            const modal = document.getElementById('fileModal');
+            const body = document.getElementById('modalBody');
+            
+            body.innerHTML = `
+                <div style="text-align: center;">
+                    <h4 style="margin-bottom: 20px; color: var(--primary);">
+                        <i class="fas fa-file-alt"></i> Preview Dokumen
+                    </h4>
+                    
+                    ${type.includes('pdf') ? `
+                        <iframe src="${data}" width="100%" height="500px" style="border: none;"></iframe>
+                    ` : `
+                        <img src="${data}" style="max-width: 100%; max-height: 500px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    `}
+                    
+                    <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center;">
+                        <a href="${data}" download="surat_${new Date().getTime()}.${type.includes('pdf') ? 'pdf' : 'jpg'}" 
+                           class="btn btn-success">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('fileModal').style.display = 'none';
+        }
+
+        // ============================================
+        // INISIALISASI APLIKASI
+        // ============================================
+        function initializeApp() {
+            initStorage();
+            showMenu('dashboard');
+            
+            // Tampilkan notifikasi selamat datang
+            setTimeout(() => {
+                showToast('Selamat datang di Aplikasi Persuratan SMA Pasundan 5 Bandung!');
+            }, 1000);
+        }
+
+        // Jalankan aplikasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Event listener untuk tutup modal dengan ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
